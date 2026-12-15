@@ -12,6 +12,7 @@
   const root = $('#arch');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const NS = 'http://www.w3.org/2000/svg';
+  const narrow = matchMedia('(max-width: 700px)').matches;   // phones: the stage is square and the camera follows the explanation
 
   /* ---------- blocks ---------- */
   const MAIN = [], DET = [], byId = new Map();
@@ -232,7 +233,8 @@
     if (sub.name === 'Depth-based warping') flow(WARP_FLOW, t + 0.5, 1.4, 0.05);
   });
   /* the Fig. 3 zoom: the camera moves into the correlation fusion box, then the detail diagram takes over */
-  const zoomVB = [350, 125, 470, 204];
+  const zoomVB = narrow ? [440, 128, 250, 250] : [350, 125, 470, 204];
+  const LOOP_VB = [372, 20, 340, 330];                          // phones: the loop region, the stage shows it at readable size
   cap(WZ, 4, '5/6  Correlation weighting',
     `Stereo evidence is not equally reliable for every modality and pixel, so the correlation tensors are weighted before they are fused. Zooming into this block shows how (paper Fig. 3).`);
   cam(WZ + 0.2, 1.6, zoomVB);
@@ -266,7 +268,7 @@
   });
   const dEnd = d0 + detailSteps.length * dd;     // 85.8
   fade(overlay, dEnd, 0.8, 0);
-  cam(dEnd + 0.4, 1.4, VB0);
+  cam(dEnd + 0.4, 1.4, narrow ? LOOP_VB : VB0);
 
   /* repeat: the loop runs T times */
   const tQ = update.t + update.d;
@@ -333,6 +335,28 @@
     { t: tC, d: 'nolidar_depth', u: 'nolidar_unc' }, { t: tD, d: 'mono_depth', u: 'mono_unc' },
     { t: tE, d: 'final_depth', u: 'final_unc' }, { t: tFinal, hide: true }];
 
+  /* phones: pan and zoom the figure along the chapters; the Fig. 3 detail follows its six steps */
+  const detCamEv = [];
+  if (narrow) {
+    cam(tIn - 0.4, 1.0, [54, 22, 330, 330]);                    // inputs and features: left part
+    cam(tP - 0.4, 1.2, [230, 30, 320, 320]);                    // proposal
+    cam(L0 - 0.6, 1.2, LOOP_VB);                                // the iterative fusion
+    cam(tO - 0.4, 1.2, [480, 20, 340, 330]);                    // update and output
+    cam(tR - 0.4, 1.2, VB0);                                    // fewer sensors: the whole figure
+    const win = [[-10, 120, 300], [30, 120, 320], [100, 120, 330], [290, 120, 340], [520, 100, 380], [600, 100, 360]];
+    win.forEach((w, k) => detCamEv.push({ t: d0 + k * dd - 0.3, d: 0.9, to: [w[0], w[1], w[2], w[2]] }));
+  }
+  const DETVB0 = [-10, 120, 300, 300];
+  function detCamAt(time) {
+    let v = DETVB0, prev = DETVB0;
+    for (const e of detCamEv) {
+      if (time < e.t) break;
+      const p = ease(Math.min(1, (time - e.t) / e.d));
+      v = prev.map((a, i) => a + (e.to[i] - a) * p);
+      if (p >= 1) prev = e.to;
+    }
+    return v;
+  }
   [...MAIN, ...DET, overlay].forEach(b => { for (const k of ['op', 'br', 'draw', 'glow', 'flow']) b[k].sort((a, c) => a.t - c.t); });
   swaps.sort((a, c) => a.t - c.t);
   camEv.sort((a, c) => a.t - c.t);
@@ -403,6 +427,7 @@
     DET.forEach(b => paint(b, u, intro === undefined ? undefined : 0));
     paint(overlay, u, intro === undefined ? undefined : 0);
     svg.setAttribute('viewBox', camAt(u).map(v => v.toFixed(2)).join(' '));
+    if (narrow) detail.setAttribute('viewBox', detCamAt(u).map(v => v.toFixed(2)).join(' '));
     const want = new Map();
     swaps.forEach(s => { if (u >= s.t) want.set(s.el, s.href); });
     swaps.forEach(s => { if (!swapState.has(s.el) && !want.has(s.el)) swapState.set(s.el, s.el.getAttribute('xlink:href')); });

@@ -87,3 +87,31 @@
 
 .ab-sub{margin:26px 0 8px;font-size:1rem;font-weight:500;color:var(--ink)}
 .ab-panel .sum-row{grid-template-columns:minmax(150px,260px) 1fr}
+
+/* phones */
+@media(max-width:700px){
+  html,body{overflow-x:hidden}
+  .hero-name{font-size:clamp(2.3rem,10.4vw,3.6rem)}
+  .hero-subtitle{font-size:clamp(1.2rem,5vw,1.6rem)}
+  .paper-actions{gap:10px 18px}
+  .arch-stage{overflow:hidden}
+  .arch-stage svg{min-width:0}
+  #arch-svg{aspect-ratio:1/1;width:100%;height:auto}
+  .arch-detail svg{aspect-ratio:1/1;width:100%;height:auto}
+  .arch-detail-label{font-size:.66rem;left:12px;top:10px}
+  .arch-result{display:none}
+  .arch-chip{right:10px;top:8px;font-size:.7rem;padding:4px 8px}
+  .arch-caption{min-height:0;padding-top:14px}
+  .arch-caption h3{font-size:1.15rem}
+  .arch-caption p{font-size:.93rem}
+  .arch-rail button{padding:6px 9px;font-size:.82rem}
+  .arch-controls{gap:10px}
+  .ab-panel .sum-row{grid-template-columns:1fr;gap:4px;padding:10px 0}
+  .ab-panel .sum-row h4{font-size:.85rem}
+  .sum-legend{flex-wrap:wrap;gap:6px 14px}
+  .frame-context{flex-wrap:wrap}
+  .frame-jumps{flex-wrap:wrap;white-space:normal;gap:6px 11px}
+  .dataset-tabs{overflow-x:auto;gap:18px}
+  .dataset-tab{white-space:nowrap}
+  .viewer .reconstruction-filmstrip{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+}

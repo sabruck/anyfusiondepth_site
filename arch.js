@@ -12,6 +12,21 @@
   const root = $('#arch');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const NS = 'http://www.w3.org/2000/svg';
+  /* Safari / iOS do not apply CSS filter functions to SVG elements: use SVG filters (referenced by attribute) there */
+  const webkit = /iP(hone|ad|od)/.test(navigator.userAgent) || /^((?!chrome|chromium|android).)*safari/i.test(navigator.userAgent);
+  const BR_LEVELS = [0.14, 0.18, 0.22, 0.25, 0.3, 0.35, 0.4, 0.5, 0.55, 0.6, 0.7, 0.8, 0.9];
+  const GLOW_STEPS = 5;
+  if (webkit) {
+    const region = 'filterUnits="userSpaceOnUse" x="-40" y="-40" width="600" height="440" color-interpolation-filters="sRGB"';
+    const brs = BR_LEVELS.map((b, i) => `<filter id="afBr${i}" ${region}><feColorMatrix type="matrix" values="${b} 0 0 0 0  0 ${b} 0 0 0  0 0 ${b} 0 0  0 0 0 1 0"/></filter>`).join('');
+    const gls = Array.from({ length: GLOW_STEPS }, (_, i) => {
+      const q = (i + 1) / GLOW_STEPS;
+      return `<filter id="afGl${i + 1}" ${region}><feGaussianBlur in="SourceAlpha" stdDeviation="${(1.4 + 2.2 * q).toFixed(2)}" result="b"/><feFlood flood-color="#a9bce7" flood-opacity="${(0.55 + 0.4 * q).toFixed(2)}"/><feComposite in2="b" operator="in" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+    }).join('');
+    const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+    defs.innerHTML = brs + gls;
+    document.getElementById('arch-svg').prepend(defs);
+  }
   const narrow = matchMedia('(max-width: 700px)').matches;   // phones: the stage is square and the camera follows the explanation
 
   /* ---------- blocks ---------- */
@@ -418,6 +433,13 @@
     }
     let g = 0;
     if (intro === undefined) for (const e of b.glow) { const p = (u - e.t) / e.d; if (p > 0 && p < 1) g = Math.max(g, Math.sin(Math.PI * p)); }
+    if (webkit && b.el instanceof SVGElement) {
+      let id = '';
+      if (g > 0.02) id = 'afGl' + Math.max(1, Math.min(GLOW_STEPS, Math.ceil(g * GLOW_STEPS)));
+      else if (br < 0.995) id = 'afBr' + BR_LEVELS.reduce((best, l, i) => Math.abs(l - br) < Math.abs(BR_LEVELS[best] - br) ? i : best, 0);
+      if (b._f !== id) { b._f = id; if (id) b.el.setAttribute('filter', `url(#${id})`); else b.el.removeAttribute('filter'); }
+      return;
+    }
     const parts = [];
     if (br < 0.995) parts.push(`brightness(${br.toFixed(3)})`);
     if (g > 0.02) parts.push(`drop-shadow(0 0 ${(2 + 5 * g).toFixed(1)}px rgba(169,188,231,${(0.9 * g).toFixed(2)}))`);

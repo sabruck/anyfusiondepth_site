@@ -117,3 +117,12 @@
 }
 .hero-shade{background:linear-gradient(90deg,#080c1285 0%,#080c1260 40%,#080c1226 50%,#080c1200 100%),linear-gradient(0deg,#080c12a0,transparent 45%)}
 @media(max-width:700px){.hero-shade{background:linear-gradient(0deg,#080c12e6,#080c1299 55%,#080c1266)}}
+
+/* shorter hero: more of the pictures, less scrolling */
+.hero{height:min(620px,80svh);min-height:520px}
+.hero-content{padding-top:64px}
+@media(max-width:700px){
+  .hero{height:auto;min-height:540px}
+  .hero-content{padding-top:84px;padding-bottom:34px}
+  .hero-authors{margin-top:18px}
+}

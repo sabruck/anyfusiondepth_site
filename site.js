@@ -6,9 +6,10 @@
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } }), { threshold: 0.08 });
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
+  const touch = matchMedia('(hover: none)').matches;           // touch screens: native controls appear only on tap
   const phone = matchMedia('(max-width: 700px)').matches;   // phones get the stacked (one column) videos
   function viewer(root, items, base, jumps) {
-    root.innerHTML = `<video controls playsinline preload="metadata"></video>
+    root.innerHTML = `<video ${touch ? "" : "controls"} playsinline preload="metadata"></video>
       <p class="viewer-note"></p>
       ${jumps ? '<div class="frame-context"><div class="frame-jumps"><span>Jump to</span></div></div>' : ''}
       <div class="filmstrip-heading"><span>Sequences</span><span class="pos"></span></div>
@@ -38,6 +39,16 @@
       note.textContent = items[i].note || '';
       pos.textContent = `${String(i + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}`;
       if (play) video.play().catch(() => {});
+    }
+    if (touch) {
+      let hide;
+      video.addEventListener('click', () => {
+        video.controls = true;
+        clearTimeout(hide);
+        hide = setTimeout(() => { if (!video.paused) video.controls = false; }, 3500);
+      });
+      video.addEventListener('loadstart', () => { video.controls = false; });
+      video.addEventListener('pause', () => clearTimeout(hide));
     }
     video.addEventListener('ended', () => { const i = buttons.findIndex(b => b.classList.contains('active')); select(i < buttons.length - 1 ? i + 1 : 0, true); });
     select(0, false);

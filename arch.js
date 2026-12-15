@@ -80,8 +80,9 @@
   const VB0 = [54, 14, 768, 334];
   const camEv = [];
   const cam = (t, d, vb) => camEv.push({ t, d, to: vb });
+  const CAM0 = narrow ? [54, 22, 330, 330] : VB0;               // phones start zoomed in on the left of the finished model
   function camAt(time) {
-    let v = VB0, prev = VB0;
+    let v = CAM0, prev = CAM0;
     for (const e of camEv) {
       if (time < e.t) break;
       const p = ease(Math.min(1, (time - e.t) / e.d));
@@ -338,6 +339,8 @@
   /* phones: pan and zoom the figure along the chapters; the Fig. 3 detail follows its six steps */
   const detCamEv = [];
   if (narrow) {
+    cam(-OFF, OFF - 0.9, [482, 22, 330, 330]);                  // intro: slide over the finished model from left to right
+    cam(-0.8, 0.8, VB0);                                        // then show it whole before the explanation starts
     cam(tIn - 0.4, 1.0, [54, 22, 330, 330]);                    // inputs and features: left part
     cam(tP - 0.4, 1.2, [230, 30, 320, 320]);                    // proposal
     cam(L0 - 0.6, 1.2, LOOP_VB);                                // the iterative fusion

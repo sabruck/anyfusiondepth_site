@@ -9,12 +9,12 @@
   const touch = matchMedia('(hover: none)').matches;           // touch screens: native controls appear only on tap
   const phone = matchMedia('(max-width: 700px)').matches;   // phones get the stacked (one column) videos
   function viewer(root, items, base, jumps) {
-    root.innerHTML = `<video ${touch ? "" : "controls"} muted playsinline preload="metadata"></video>
+    root.innerHTML = `<div class="vwrap"><video ${touch ? "" : "controls"} muted autoplay playsinline preload="auto"></video><button class="vplay" type="button" aria-label="Play video"><span></span></button></div>
       <p class="viewer-note"></p>
       ${jumps ? '<div class="frame-context"><div class="frame-jumps"><span>Jump to</span></div></div>' : ''}
       <div class="filmstrip-heading"><span>Sequences</span><span class="pos"></span></div>
       <div class="reconstruction-filmstrip"></div>`;
-    const video = $('video', root), note = $('.viewer-note', root), strip = $('.reconstruction-filmstrip', root), pos = $('.pos', root);
+    const video = $('video', root), wrap = $('.vwrap', root), playBtn = $('.vplay', root), note = $('.viewer-note', root), strip = $('.reconstruction-filmstrip', root), pos = $('.pos', root);
     const buttons = items.map((it, i) => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'filmstrip-item';
@@ -32,20 +32,33 @@
         box.appendChild(b);
       });
     }
-    /* play when the video scrolls into view, pause when it leaves; a pause by the viewer is respected */
+    /* autoplay: start when the video scrolls into view, pause when it leaves, respect a pause by the viewer.
+       Phones may refuse the first play() (Low Power Mode, still fading in): retry, and start on the first touch. */
     video.muted = true;
-    let userPaused = false, autoPaused = false;
+    let visible = false, ratio = 0, userPaused = false, tries = 0, lastTap = -1e9;
+    root.addEventListener('pointerdown', () => { lastTap = performance.now(); });
+    const tryPlay = () => {
+      if (!visible || userPaused || !video.paused) return;
+      video.play().then(() => { tries = 0; }).catch(() => { if (tries++ < 6) setTimeout(tryPlay, 350 * tries); });
+    };
     new IntersectionObserver(es => {
-      if (es[0].isIntersecting) { if (!userPaused) video.play().catch(() => {}); }
-      else if (!video.paused) { autoPaused = true; video.pause(); }
-    }, { threshold: 0.5 }).observe(video);
-    video.addEventListener('pause', () => { if (autoPaused) { autoPaused = false; return; } if (!video.ended) userPaused = true; });
-    video.addEventListener('play', () => { userPaused = false; });
+      ratio = es[0].intersectionRatio;
+      visible = ratio >= 0.4;
+      if (visible) { tries = 0; tryPlay(); } else if (!video.paused) video.pause();
+    }, { threshold: [0, 0.2, 0.4, 0.6, 0.8, 1] }).observe(video);
+    ['canplay', 'loadeddata'].forEach(ev => video.addEventListener(ev, tryPlay));
+    ['touchend', 'click'].forEach(ev => addEventListener(ev, tryPlay, { passive: true }));   // iOS counts the end of a touch as the user gesture (needed in Low Power Mode)
+    video.addEventListener('play', () => { userPaused = false; wrap.classList.add('playing'); });
+    // Safari pauses clips that scroll out of view by itself; only a pause shortly after a tap on the player, while it is fully in view, counts as the viewer's
+    video.addEventListener('pause', () => { wrap.classList.remove('playing'); if (visible && ratio > 0.8 && !video.ended && performance.now() - lastTap < 1500) userPaused = true; });
+    video.addEventListener('ended', () => wrap.classList.remove('playing'));
+    playBtn.addEventListener('click', () => { userPaused = false; video.play().catch(() => {}); });
     function select(i, play) {
       buttons.forEach((b, j) => b.classList.toggle('active', i === j));
       video.poster = base + (phone && items[i].posterM ? items[i].posterM : items[i].poster);
       video.src = base + (phone && items[i].srcM ? items[i].srcM : items[i].src);
       note.textContent = items[i].note || '';
+      userPaused = false;
       pos.textContent = `${String(i + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}`;
       if (play) video.play().catch(() => {});
     }

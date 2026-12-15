@@ -53,10 +53,14 @@
 .arch-result figcaption{margin-top:3px;color:var(--muted);font-size:.72rem;letter-spacing:.04em}
 
 
-/* hero: two fog-chamber images (RGB above, our depth below), a smaller block on the left */
-.hero-mosaic{position:absolute;left:0;top:0;bottom:0;width:min(46%,760px);display:grid;grid-template-rows:1fr 1fr}
-.hero-mosaic img{display:block;width:100%;height:100%;object-fit:cover;object-position:right center;filter:saturate(.9)}
-@media(max-width:700px){.hero-mosaic{width:100%}}
+/* hero: four fog-chamber images (RGB, gated / our depth, our uncertainty) across the full width; phones show RGB and depth only */
+.hero-mosaic{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.hero-mosaic img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;filter:saturate(.9)}
+@media(max-width:700px){
+  .hero-mosaic{grid-template-columns:1fr}
+  .hero-mosaic img:nth-child(2),.hero-mosaic img:nth-child(4){display:none}
+  .hero-mosaic img{object-position:right center}
+}
 /* symbols in the captions */
 .ss{display:inline-flex;flex-direction:column;vertical-align:middle;font-size:.72em;line-height:1;margin-left:1px}
 .ss sup,.ss sub{position:static;font-size:1em;line-height:1.05}
@@ -115,7 +119,6 @@
   .dataset-tab{white-space:nowrap}
   .viewer .reconstruction-filmstrip{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
 }
-.hero-shade{background:linear-gradient(90deg,#080c1285 0%,#080c1260 40%,#080c1226 50%,#080c1200 100%),linear-gradient(0deg,#080c12a0,transparent 45%)}
 @media(max-width:700px){.hero-shade{background:linear-gradient(0deg,#080c12e6,#080c1299 55%,#080c1266)}}
 
 /* shorter hero: more of the pictures, less scrolling */
@@ -126,3 +129,11 @@
   .hero-content{padding-top:84px;padding-bottom:34px}
   .hero-authors{margin-top:18px}
 }
+.hero-shade{background:linear-gradient(90deg,#080c12c8 0%,#080c127a 45%,#080c1230 100%),linear-gradient(0deg,#080c12a8,transparent 45%)}
+@media(max-width:700px){.hero-shade{background:linear-gradient(0deg,#080c12e6,#080c1299 55%,#080c1266)}}
+
+/* video player: a visible play button on touch screens while a clip is not playing */
+.vwrap{position:relative}
+.vplay{display:none;position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border:2px solid #e5e9efcc;border-radius:50%;background:#0d1015a8;color:#fff;padding:0;cursor:pointer}
+.vplay span{position:absolute;left:27px;top:19px;border-left:24px solid #fff;border-top:15px solid transparent;border-bottom:15px solid transparent}
+@media(hover:none){.vwrap:not(.playing) .vplay{display:block}}

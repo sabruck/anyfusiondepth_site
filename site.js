@@ -9,7 +9,7 @@
   const touch = matchMedia('(hover: none)').matches;           // touch screens: native controls appear only on tap
   const phone = matchMedia('(max-width: 700px)').matches;   // phones get the stacked (one column) videos
   function viewer(root, items, base, jumps) {
-    root.innerHTML = `<video ${touch ? "" : "controls"} playsinline preload="metadata"></video>
+    root.innerHTML = `<video ${touch ? "" : "controls"} muted playsinline preload="metadata"></video>
       <p class="viewer-note"></p>
       ${jumps ? '<div class="frame-context"><div class="frame-jumps"><span>Jump to</span></div></div>' : ''}
       <div class="filmstrip-heading"><span>Sequences</span><span class="pos"></span></div>
@@ -32,6 +32,15 @@
         box.appendChild(b);
       });
     }
+    /* play when the video scrolls into view, pause when it leaves; a pause by the viewer is respected */
+    video.muted = true;
+    let userPaused = false, autoPaused = false;
+    new IntersectionObserver(es => {
+      if (es[0].isIntersecting) { if (!userPaused) video.play().catch(() => {}); }
+      else if (!video.paused) { autoPaused = true; video.pause(); }
+    }, { threshold: 0.5 }).observe(video);
+    video.addEventListener('pause', () => { if (autoPaused) { autoPaused = false; return; } if (!video.ended) userPaused = true; });
+    video.addEventListener('play', () => { userPaused = false; });
     function select(i, play) {
       buttons.forEach((b, j) => b.classList.toggle('active', i === j));
       video.poster = base + (phone && items[i].posterM ? items[i].posterM : items[i].poster);

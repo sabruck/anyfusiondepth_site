@@ -319,7 +319,7 @@
   const tR = 108, tB = 111.5, tC = 117, tD = 122.5, tE = 128, tFinal = 131;
   MAIN.filter(b => b.op.length && b.stage !== 'legend').forEach(b => fade(b, tR - 0.4, 0.8, 1));
   cap(tR, 6, 'Now take sensors away', 'The same network with the same weights. Branches whose inputs are missing are skipped, and the rest keeps working. We start with all sensors.');
-  const multi = [...region(['inputs', 'features', 'warp', 'corr', 'weight'], 203, 400, 130, 900), ...sel(6)];
+  const multi = [...region(['inputs', 'features', 'warp', 'corr', 'weight'], 203, 400, 130, 900), ...sel(6), ...sel([101, 39, 40])];   // + its heading and the RGB / RCCB icons of the input list
   dimTo(multi, tB, 0.8, 0.1);
   cap(tB, 6, 'Without the other modalities', `The non-reference modalities (here RGB and RCCB, ${sb('m', '1')} … ${sb('m', 'N')}) are removed: their encoders, warping rows and correlation rows are skipped. Only the reference stereo pair and LiDAR remain.`);
   chip(tB, tC, 'RGB and RCCB removed', 'bad');
@@ -328,7 +328,7 @@
   cap(tC, 6, 'Without LiDAR', `The sparse depth ${sb('D', 'L')} is removed as well. Its feature tensor ${sb('F', 'L')} is replaced by zeros, and the proposal and the update run on the cameras alone.`);
   chip(tC, tD, 'LiDAR removed', 'bad');
   swap(86, 'final_depth|nomulti|mono', tC + 0.3, 'nolidar_depth'); swap(85, 'final_unc|nomulti|mono', tC + 0.3, 'nolidar_unc');
-  const stereoRow = [...region(['inputs', 'features', 'warp'], 150, 203, 130, 900), ...stage('corr'), ...stage('weight'), ...sel([169])]
+  const stereoRow = [...region(['inputs', 'features', 'warp'], 150, 203, 130, 900), ...stage('corr'), ...stage('weight'), ...sel([169, 176, 148, 149])]   // + the Stereo heading and the arrows that carry the correlation to the update
     .filter(b => !KEEP.has(b) || b.stage === 'corr' || b.stage === 'weight');
   dimTo(stereoRow, tD, 0.8, 0.1);
   cap(tD, 6, 'A single camera view', `Finally the stereo partner of the reference is removed. With only one image left there is no correlation evidence, so the correlation branch is skipped entirely. CSFF reduces to the reference features and the proposal is monocular.`);
@@ -360,7 +360,8 @@
     cam(tP - 0.4, 1.2, [230, 30, 320, 320]);                    // proposal
     cam(L0 - 0.6, 1.2, LOOP_VB);                                // the iterative fusion
     cam(tO - 0.4, 1.2, [480, 20, 340, 330]);                    // update and output
-    cam(tR - 0.4, 1.2, VB0);                                    // fewer sensors: the whole figure
+    cam(tR - 0.4, 1.2, [320, -24, 500, 500]);                   // fewer sensors: the fusion box with the output, large enough to read
+    cam(tFinal - 0.4, 1.0, VB0);                                // the finished model, whole
     const win = [[-10, 120, 300], [30, 120, 320], [100, 120, 330], [290, 120, 340], [520, 100, 380], [600, 100, 360]];
     win.forEach((w, k) => detCamEv.push({ t: d0 + k * dd - 0.3, d: 0.9, to: [w[0], w[1], w[2], w[2]] }));
   }

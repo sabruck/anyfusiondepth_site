@@ -6,6 +6,7 @@
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } }), { threshold: 0.08 });
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
+  const phone = matchMedia('(max-width: 700px)').matches;   // phones get the stacked (one column) videos
   function viewer(root, items, base, jumps) {
     root.innerHTML = `<video controls playsinline preload="metadata"></video>
       <p class="viewer-note"></p>
@@ -32,8 +33,8 @@
     }
     function select(i, play) {
       buttons.forEach((b, j) => b.classList.toggle('active', i === j));
-      video.poster = base + items[i].poster;
-      video.src = base + items[i].src;
+      video.poster = base + (phone && items[i].posterM ? items[i].posterM : items[i].poster);
+      video.src = base + (phone && items[i].srcM ? items[i].srcM : items[i].src);
       note.textContent = items[i].note || '';
       pos.textContent = `${String(i + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}`;
       if (play) video.play().catch(() => {});
@@ -53,12 +54,12 @@
     ['ms2_604', 'Complementary cues', 'The modalities capture different cues of the same scene; no single sensor is best everywhere.'],
     ['grs_day_0943_361', 'Day, resolution', 'Day. RCCB resolves more fine detail than the NIR image (mean of three gated slices).'],
     ['grs_day_1010_401', 'Day, traffic light', 'Day. The RGB camera shows the color of the traffic lights; the single-channel NIR image does not.'],
-  ].map(([id, label, note]) => ({ src: `${id}.mp4`, poster: `${id}_frozen.jpg`, label, note }));
+  ].map(([id, label, note]) => ({ src: `${id}.mp4`, poster: `${id}_frozen.jpg`, srcM: `${id}_m.mp4`, posterM: `${id}_m_frozen.jpg`, label, note }));
   const mv = $('#motivationViewer'); if (mv) viewer(mv, M, 'media/motivation/');
 
   const R = (window.RESULTS && window.RESULTS.clips) || [];
   const rv = $('#resultsViewer');
-  if (rv && R.length) viewer(rv, R.map(c => ({ src: `${c.id}.mp4`, poster: `${c.id}_poster.jpg`, label: '', note: c.note })), 'media/results/',
+  if (rv && R.length) viewer(rv, R.map(c => ({ src: `${c.id}.mp4`, poster: `${c.id}_poster.jpg`, srcM: `${c.id}_m.mp4`, posterM: `${c.id}_m_poster.jpg`, label: '', note: c.note })), 'media/results/',
       [{ label: 'All sensors', t: 0 }, { label: 'LiDAR miscalibrated', t: 8 }, { label: 'LiDAR dropout', t: 16 }, { label: 'Right cameras lost', t: 24 }]);
 
   /* robustness and sensor-removal comparisons: numbers copied from the paper (main Tab. 1, 2, 5; supplemental Tab. 9, 13, 14, 15).

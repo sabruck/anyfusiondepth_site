@@ -122,7 +122,7 @@
 @media(max-width:700px){.hero-shade{background:linear-gradient(0deg,#080c12e6,#080c1299 55%,#080c1266)}}
 
 /* shorter hero: more of the pictures, less scrolling */
-.hero{height:min(620px,80svh);min-height:520px}
+.hero{height:clamp(540px,33.4vw,660px);min-height:0}   /* the video is 3:1: the hero follows its shape, nothing is cut off at the bottom */
 .hero-content{padding-top:64px}
 @media(max-width:700px){
   .hero{height:auto;min-height:540px}
@@ -137,3 +137,5 @@
 .vplay{display:none;position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border:2px solid #e5e9efcc;border-radius:50%;background:#0d1015a8;color:#fff;padding:0;cursor:pointer}
 .vplay span{position:absolute;left:27px;top:19px;border-left:24px solid #fff;border-top:15px solid transparent;border-bottom:15px solid transparent}
 @media(hover:none){.vwrap:not(.playing) .vplay{display:block}}
+.hero-video{object-position:center;filter:saturate(.95)}
+@media(max-width:700px){.hero-video{object-position:center}}

@@ -6,6 +6,16 @@
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } }), { threshold: 0.08 });
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
+  /* hero: a looping video (a lighter, two-panel one on phones) */
+  const heroVideo = document.getElementById('heroVideo');
+  if (heroVideo) {
+    const small = matchMedia('(max-width: 700px)').matches;
+    heroVideo.poster = small ? 'assets/hero/hero_m.jpg' : 'assets/hero/hero.jpg';
+    heroVideo.src = small ? 'assets/hero/hero_m.mp4' : 'assets/hero/hero.mp4';
+    heroVideo.muted = true;
+    heroVideo.play().catch(() => {});                       // stays on the poster if the phone blocks autoplay (Low Power Mode)
+  }
+
   const touch = matchMedia('(hover: none)').matches;           // touch screens: native controls appear only on tap
   const phone = matchMedia('(max-width: 700px)').matches;   // phones get the stacked (one column) videos
   function viewer(root, items, base, jumps) {
